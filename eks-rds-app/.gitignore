@@ -1,0 +1,9 @@
+# Ignore local configuration
+config.local.yaml
+
+# Ignore generated manifests
+k8s/generated/
+
+# Ignore temporary files
+*.tmp
+.DS_Store

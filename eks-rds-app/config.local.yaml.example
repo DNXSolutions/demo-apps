@@ -1,0 +1,64 @@
+# Local Configuration (Git Ignored)
+# Copy config.yaml to this file and customize for your environment
+
+# AWS Configuration
+aws:
+  account_id: "YOUR_AWS_ACCOUNT_ID"
+  region: "YOUR_AWS_REGION"
+  profile: "YOUR_AWS_PROFILE"
+
+# EKS Cluster
+cluster:
+  name: "YOUR_CLUSTER_NAME"
+  namespace: "YOUR_NAMESPACE"
+
+# Application
+app:
+  name: "YOUR_APP_NAME"
+  replicas: 3
+  port: 3000
+
+# Database
+database:
+  name: "YOUR_DB_NAME"
+  instance_identifier: "YOUR_DB_INSTANCE"
+
+# Secrets Manager
+secrets:
+  rds_path: "/YOUR_PROJECT/rds"
+  ghcr_path: "/deploy/github/ghcr"
+  base_path: "/YOUR_PROJECT"
+
+# SSM Parameters
+ssm:
+  base_path: "/YOUR_PROJECT"
+  ui_background_color: "/YOUR_PROJECT/ui/background-color"
+
+# IAM / IRSA
+iam:
+  role_name: "YOUR_CLUSTER-YOUR_APP-irsa"
+  policy_name: "YOUR_CLUSTER-YOUR_APP-secrets-policy"
+  service_account: "YOUR_APP-sa"
+
+# Container Registry
+registry:
+  type: "ghcr"  # Options: ghcr, ecr
+  ghcr:
+    url: "ghcr.io"
+    repository: "YOUR_ORG/YOUR_REPO/YOUR_APP"
+    image_pull_secret: "ghcr-secret"
+  ecr:
+    url: "YOUR_ACCOUNT_ID.dkr.ecr.YOUR_REGION.amazonaws.com"
+    repository: "YOUR_APP"
+
+# Ingress / DNS
+ingress:
+  enabled: true
+  hostname: "YOUR_APP.YOUR_DOMAIN.com"
+  annotations:
+    alb_scheme: "internet-facing"
+    alb_target_type: "ip"
+
+# Network (for documentation/reference)
+network:
+  vpc_cidr: "YOUR_VPC_CIDR"

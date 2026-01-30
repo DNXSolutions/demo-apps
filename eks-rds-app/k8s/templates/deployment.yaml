@@ -1,0 +1,125 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${APP_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app: ${APP_NAME}
+    version: v1
+spec:
+  replicas: ${REPLICAS}
+  selector:
+    matchLabels:
+      app: ${APP_NAME}
+  template:
+    metadata:
+      labels:
+        app: ${APP_NAME}
+        version: v1
+    spec:
+      serviceAccountName: ${SERVICE_ACCOUNT_NAME}
+      # Use AMD64 node selector since cluster uses t3.medium instances
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      imagePullSecrets:
+        - name: ${IMAGE_PULL_SECRET_NAME}
+      containers:
+      - name: ${APP_NAME}
+        image: ${CONTAINER_IMAGE}
+        imagePullPolicy: Always
+        ports:
+        - containerPort: ${APP_PORT}
+          name: http
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "${APP_PORT}"
+        - name: AWS_REGION
+          value: "${AWS_REGION}"
+        - name: AWS_ACCOUNT_ID
+          value: "${AWS_ACCOUNT_ID}"
+        - name: CLUSTER_NAME
+          value: "${CLUSTER_NAME}"
+        - name: SECRETS_RDS_PATH
+          value: "${SECRETS_RDS_PATH}"
+        - name: SECRETS_BASE_PATH
+          value: "${SECRETS_BASE_PATH}"
+        - name: SSM_BASE_PATH
+          value: "${SSM_BASE_PATH}"
+        - name: SSM_UI_BACKGROUND_COLOR
+          value: "${SSM_UI_BACKGROUND_COLOR}"
+        - name: VPC_CIDR
+          value: "${VPC_CIDR}"
+        # Database connection details from External Secrets
+        - name: DB_HOST
+          valueFrom:
+            secretKeyRef:
+              name: rds-credentials
+              key: host
+        - name: DB_PORT
+          valueFrom:
+            secretKeyRef:
+              name: rds-credentials
+              key: port
+        - name: DB_NAME
+          value: "${DB_NAME}"
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: rds-credentials
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: rds-credentials
+              key: password
+        - name: KUBERNETES_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: KUBERNETES_SERVICE_ACCOUNT
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.serviceAccountName
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: ${APP_PORT}
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: ${APP_PORT}
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        # Temporary directory for application
+        - name: tmp-volume
+          mountPath: /tmp
+      volumes:
+      - name: tmp-volume
+        emptyDir: {}
+      securityContext:
+        fsGroup: 1001
+      restartPolicy: Always

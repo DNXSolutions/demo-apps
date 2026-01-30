@@ -1,0 +1,64 @@
+# EKS RDS App Configuration
+# Copy this file to config.local.yaml and customize for your environment
+
+# AWS Configuration
+aws:
+  account_id: "855521167861"
+  region: "ap-southeast-2"
+  profile: "indyrct"
+
+# EKS Cluster
+cluster:
+  name: "cotillion-dev"
+  namespace: "default"
+
+# Application
+app:
+  name: "eks-rds-demo"
+  replicas: 3
+  port: 3000
+
+# Database
+database:
+  name: "cotillion-demo"
+  instance_identifier: "cotillion-demo"
+
+# Secrets Manager
+secrets:
+  rds_path: "/cotillion/demo/rds"
+  ghcr_path: "/deploy/github/ghcr"
+  base_path: "/cotillion/demo"
+
+# SSM Parameters
+ssm:
+  base_path: "/cotillion/demo"
+  ui_background_color: "/cotillion/demo/ui/background-color"
+
+# IAM / IRSA
+iam:
+  role_name: "cotillion-dev-eks-rds-demo-irsa"
+  policy_name: "cotillion-dev-eks-rds-demo-secrets-policy"
+  service_account: "eks-rds-demo-sa"
+
+# Container Registry
+registry:
+  type: "ghcr"  # Options: ghcr, ecr
+  ghcr:
+    url: "ghcr.io"
+    repository: "indyrct/aws-foundation/eks-rds-demo"
+    image_pull_secret: "ghcr-secret"
+  ecr:
+    url: "855521167861.dkr.ecr.ap-southeast-2.amazonaws.com"
+    repository: "eks-rds-demo"
+
+# Ingress / DNS
+ingress:
+  enabled: true
+  hostname: "eks-rds-demo.dev.infra.indyrct.com"
+  annotations:
+    alb_scheme: "internet-facing"
+    alb_target_type: "ip"
+
+# Network (for documentation/reference)
+network:
+  vpc_cidr: "10.47.0.0/16"
